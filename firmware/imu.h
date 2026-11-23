@@ -21,7 +21,7 @@ typedef struct{
     float           rot_z;
 
     bool            status; // - System Status
-} imu_data_packet; // - Struct renamed to 'data_packet'
+} imu_data_packet; // - Struct renamed to 'imu_data_packet'
 
 // - Initialization Function Prototype for IMUs
 bool init_4503(void); 

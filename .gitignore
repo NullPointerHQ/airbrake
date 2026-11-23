@@ -1,0 +1,27 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.whl
+
+# Compiled C / embedded build artifacts
+build/
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+
+# Local secrets / machine-specific notes
+.env
+*.local
+
+# Windows & editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
