@@ -61,7 +61,7 @@ int main (void){
         op_status,
         dummy_baro_packet.timestamp,
         dummy_baro_packet.pres,
-        dummy_imu_packet.status);
+        dummy_baro_packet.status);
 
         op_status = false; // - Resetting the operation status
 
@@ -70,8 +70,8 @@ int main (void){
         op_status,
         dummy_baro_packet.timestamp,
         dummy_baro_packet.pres,
-        dummy_imu_packet.status);
+        dummy_baro_packet.status);
     }
     
-    return 1
+    return 1;
 }

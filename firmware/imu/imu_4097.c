@@ -42,9 +42,9 @@ bool read_4097(imu_data_packet* packet){
     packet->accel_y = accell_y;
     packet->accel_z = accell_z;
 
-    packet->rota_x = rota_x;
-    packet->rota_y = rota_y;
-    packet->rota_z = rota_z;
+    packet->rot_x = rota_x;
+    packet->rot_y = rota_y;
+    packet->rot_z = rota_z;
 
     packet->timestamp = fake_timestamp;
     packet->status = sys_status;
