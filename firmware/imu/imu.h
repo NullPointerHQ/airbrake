@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stddef.h>
 
 typedef struct{
     uint32_t        timestamp; // - Holds the timestamp as an unsigned 32 bit integer

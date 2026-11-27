@@ -1,8 +1,6 @@
-// - APPLICABLE SENSOR: IMU 
+// - APPLICABLE SENSOR: Adafruit 4503 IMU 
 // - Preprocessor Directives
 #include "imu.h"
-#include <stddef.h>
-#include <stdint.h>
 
 // - Need only for RNG, will delete or disable after testing phase
 #include <stdlib.h>
