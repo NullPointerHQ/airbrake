@@ -2,26 +2,21 @@
 // - Preprocessor Directives
 #include "imu.h"
 
-// - Need only for RNG, will delete or disable after testing phase
-#include <stdlib.h>
-#include <time.h>
-
-
 static bool init_4503_flag = false; // - 4503 Sensor Initialization flag used for testing, will require seperation if two of this sensor are present
 static uint32_t fake_timestamp = 0; // - Fake value for testing
 
 // - Init function must establish the baseline connection between the IMU and the Blue Pill
 bool init_4503(void){
-    init_4503_flag = true;
-    srand(42); // - Scrap if no longer testing
+    uint8_t who_am_i = 0U; // - Identifies the sensor
+
+    if ((imu_4503_bus.bushandle))
+
     return init_4503_flag;
 }
 
 bool read_4503(imu_data_packet* packet){
     // - Ensuring the sensor was properly initialized
-    if (init_4503_flag != true || packet == NULL){
-        return false;// - Indicates Failure
-    }
+    if (init_4503_flag != true || packet == NULL){return false;}
 
     // - Fake values for testing purposes
     fake_timestamp = fake_timestamp + 100;

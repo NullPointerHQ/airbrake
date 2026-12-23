@@ -8,6 +8,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include "../bus_io.h" // - Tells the compiler to look for the header file one folder up, ENSURE PATH IS CONSTANT
+
 typedef struct{
     uint32_t        timestamp; // - Holds the timestamp as an unsigned 32 bit integer
 
