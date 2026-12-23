@@ -6,11 +6,10 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-// - Sets the bus type for the snesor whether its SPI or I2C
+// - Sets the bus type for the snesor 
 typedef enum {       // - Enum, similar in function to a struct but behaves more like a switchboard.
     BUS_NONE = 0,
     BUS_SPI  = 1,
-    BUS_I2C  = 2
 }sensor_bus_type;
 
 // - Status codes for the sensor
@@ -25,14 +24,9 @@ typedef enum {
 // - Cnx Information
 typedef struct {
     uint8_t             id; // - Unique ID for sensors of the same type.
-    sensor_bus_type     bus_type; // - 0 for not configured yet, 1 for SPI and 2 for I2C
+    sensor_bus_type     bus_type; // - 0 for not configured yet, 1 for SPI
     void                *bus_handle;
 
-    // - Only one of these two is necessary, not both
-    // - I2C
-    uint8_t             i2c_addr;// - Adress for I2C Bus
-
-    // - SPI
     void                *chip_sel_port;
     uint16_t             chip_sel_pin;
 }sensor_bus_config_type;
