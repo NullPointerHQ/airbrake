@@ -15,8 +15,15 @@
 #define IMU_4503_CTRL2_G_CFG  0x40U      // - Gyroscope
 #define IMU_4503_CTRL3_C_CFG  0x44U      // - Utility
 
+// - Output Registers
+#define IMU_4503_OUTX_L_XL_REG 0x28U    // - Accelerometer
+#define IMU_4503_OUTX_L_G_REG 0x22U     // - Gyroscope
+
+// - Scaling Factors
+#define IMU_4503_ACCELEROMETER_UNIT_SCALE 0.000061f
+#define IMU_4503_GYROSCOPIC_UNIT_SCALE    0.00875f
+
 static bool init_4503_flag = false; // - 4503 Sensor Initialization flag used for testing, will require seperation if two of this sensor are present
-static uint32_t fake_timestamp = 0; // - Fake value for testing
 
 // - Init function must establish the baseline connection between the IMU and the Blue Pill
 bool init_4503(void){
@@ -46,31 +53,36 @@ bool read_4503(imu_data_packet* packet){
     // - Ensuring the sensor was properly initialized
     if (init_4503_flag != true || packet == NULL){return false;}
 
-    // - Fake values for testing purposes
-    fake_timestamp = fake_timestamp + 100;
-    
-    // - X, Y, Z acceleration for Accelerometer
-    float accell_x = ((float)rand() / RAND_MAX);
-    float accell_y = ((float)rand() / RAND_MAX);
-    float accell_z = ((float)rand() / RAND_MAX);
+    // - Arrays to hold the raw telemetry
+    uint8_t raw_accelerometer_data[6] = {0};
+    uint8_t raw_gyroscopic_data[6] = {0};
 
-    // - X, Y, Z rotation for Gyroscope
-    float rota_x = ((float)rand() / RAND_MAX);
-    float rota_y = ((float)rand() / RAND_MAX);
-    float rota_z = ((float)rand() / RAND_MAX);
+    // - Gathering the raw telemetry
+    if (bus_read_register(&imu_4503_bus, IMU_4503_OUTX_L_XL_REG, raw_accelerometer_data, sizeof(raw_accelerometer_data)) != BUS_OK || bus_read_register(&imu_4503_bus, IMU_4503_OUTX_L_G_REG, raw_gyroscopic_data, sizeof(raw_gyroscopic_data)) != BUS_OK){
+        packet->status = false;
+        return false;
+     }
 
-    bool sys_status = 1; // - System Status
+    // - Splitting the raw accelerometer and gyroscope data into (X,Y,Z)
+    int16_t acceleration_x = (int16_t)(((uint16_t)raw_accelerometer_data[1] << 8) | raw_accelerometer_data[0]);
+    int16_t acceleration_y = (int16_t)(((uint16_t)raw_accelerometer_data[3] << 8) | raw_accelerometer_data[2]);
+    int16_t acceleration_z = (int16_t)(((uint16_t)raw_accelerometer_data[5] << 8) | raw_accelerometer_data[4]);
 
-    packet->accel_x = accell_x;
-    packet->accel_y = accell_y;
-    packet->accel_z = accell_z;
+    int16_t rotation_x = (int16_t)(((uint16_t)raw_gyroscopic_data[1] << 8) | raw_gyroscopic_data[0]);
+    int16_t rotation_y = (int16_t)(((uint16_t)raw_gyroscopic_data[3] << 8) | raw_gyroscopic_data[2]);
+    int16_t rotation_z = (int16_t)(((uint16_t)raw_gyroscopic_data[5] << 8) | raw_gyroscopic_data[4]);
 
-    packet->rot_x = rota_x;
-    packet->rot_y = rota_y;
-    packet->rot_z = rota_z;
+    // - Filling in the packet fields 
+    packet->accel_x = (acceleration_x * IMU_4503_ACCELEROMETER_UNIT_SCALE);
+    packet->accel_y = (acceleration_y * IMU_4503_ACCELEROMETER_UNIT_SCALE);
+    packet->accel_z = (acceleration_z * IMU_4503_ACCELEROMETER_UNIT_SCALE);
 
-    packet->timestamp = fake_timestamp;
-    packet->status = sys_status;
+    packet->rot_x = (rotation_x * IMU_4503_GYROSCOPIC_UNIT_SCALE);
+    packet->rot_y = (rotation_y * IMU_4503_GYROSCOPIC_UNIT_SCALE);
+    packet->rot_z = (rotation_z * IMU_4503_GYROSCOPIC_UNIT_SCALE);
+
+    packet->timestamp = HAL_GetTick(); // - Gathering the timestamp.
+    packet->status = true;
 
     return true;
 }
