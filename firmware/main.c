@@ -1,77 +1,98 @@
 // - Preprocessor Directives
+// - C Libraries
+#include <stdio.h>
+#include <stdbool.h>
+#include <stddef.h>
+
+// - Custom Firmware Headers
 #include "baro.h"
 #include "imu.h"
+#include "bus_io.h"
 
 int main (void){
-    // - Creating dummy packets and setting the values to zero across the board for each
-    imu_data_packet     dummy_imu_packet  = {0};
-    baro_data_packet    dummy_baro_packet = {0};
 
-    // - Packet pointers
-    imu_data_packet*    dummy_imu_packet_ptr = NULL;
-    baro_data_packet*  dummy_baro_packet_ptr = NULL;
+    // - IMU Data Packets and Pointers
+    imu_data_packet imu_4503_packet  = {0};
+    imu_data_packet *imu_4503_packet_ptr = &imu_4503_packet;
 
-    // - Connecting the pointers to the packets
-    dummy_imu_packet_ptr = &dummy_imu_packet;
-    dummy_baro_packet_ptr = &dummy_baro_packet;
+    // imu_data_packet imu_4097_packet  = {0};
+    // imu_data_packet *imu_4097_packet_ptr = &imu_4097_packet;
+
+    // - Barometer Data Packets 
+    // baro_data_packet    baro_1009_packet = {0};
+    // baro_data_packet *baro_1009_packet_ptr = &baro_1009_packet;
+
+    // baro_data_packet baro_4258_packet = {0};
+    // baro_data_packet *baro_4258_packet_ptr = &baro_4258_packet;
 
     bool op_status = false; //  - Operation status, tracks whether the operation succeded or not
 
-    // - Ininitailizing the snesors
-    // - IMUs
-    init_4097();
-    init_4503();
-    // - Barometers
-    init_1009();
-    init_4258();
+    // - Initialization Block
+    HAL_Init();                 // - Hardware Abstraction Layer (HAL)
+    SystemClock_Config();       // - System Clock
+    MX_GPIO_Init();             // - Chip-select
+    MX_SPI1_Init();             // - SPI, TODO: Get SPI and Bus Handles
 
-    // - Pulling Data from the sensors
-    while(1){
-        // - IMUs
-        op_status = read_4097(dummy_imu_packet_ptr); // - Pulling the data from the sensor
-        printf("Adafruit 4097 | Operation Status: %d | Time: %u | Acceleration {X: %.2f | Y: %.2f | Z: %.2f} | Rotation: {X: %.2f | Y: %.2f | Z: %.2f} | Sys Status: %d\n", 
-        op_status,
-        dummy_imu_packet.timestamp,
-        dummy_imu_packet.accel_x,
-        dummy_imu_packet.accel_y,
-        dummy_imu_packet.accel_z,
-        dummy_imu_packet.rot_x, 
-        dummy_imu_packet.rot_y,
-        dummy_imu_packet.rot_z,
-        dummy_imu_packet.status);
-
-        op_status = false; // - Resetting the operation status
-        op_status = read_4503(dummy_imu_packet_ptr);
-        printf("Adafruit 4503 | Operation Status: %d | Time: %u | Acceleration {X: %.2f | Y: %.2f | Z: %.2f} | Rotation: {X: %.2f | Y: %.2f | Z: %.2f} | Sys Status: %d\n", 
-        op_status,
-        dummy_imu_packet.timestamp,
-        dummy_imu_packet.accel_x,
-        dummy_imu_packet.accel_y,
-        dummy_imu_packet.accel_z,
-        dummy_imu_packet.rot_x, 
-        dummy_imu_packet.rot_y,
-        dummy_imu_packet.rot_z,
-        dummy_imu_packet.status);
-        
-        op_status = false; // - Resetting the operation status
-
-        // - Barometers
-        op_status = read_1009(dummy_baro_packet_ptr);
-        printf("Embedded Adeventures MOD-1009 | Operation Status: %d | Time: %u | Pressure: %.2f | Sys Status: %d\n", 
-        op_status,
-        dummy_baro_packet.timestamp,
-        dummy_baro_packet.pres,
-        dummy_baro_packet.status);
-
-        op_status = false; // - Resetting the operation status
-
-        op_status = read_4258(dummy_baro_packet_ptr);
-        printf("Adafruit 4258 | Operation Status: %d | Time: %u | Pressure: %.2f | Sys Status: %d\n", 
-        op_status,
-        dummy_baro_packet.timestamp,
-        dummy_baro_packet.pres,
-        dummy_baro_packet.status);
+    op_status = init_4503();    // - Adafruit 4503 IMU
+    if (op_status == false){    // - Adafruit 4503 IMU Error Catch
+        printf("[ERROR] Adafruit 4503 IMU: Startup sequence failure, check bus or who_am_i functions.\n");
+        while (1){
+            __WFI();// - Wait for Interrupt
+        }
     }
     
+    // op_status = init_4097();    // -  4097 IMU
+    // if (op_status == false){    // -  4097 IMU Error Catch
+    //     printf("[ERROR]  4097 IMU: Startup sequence failure, check bus or who_am_i functions.\n");
+    //     while (1){
+    //         __WFI();// - Wait for Interrupt
+    //     }
+    // }
+
+    // op_status = init_1009();    // -  1009 Barometer
+    // if (op_status == false){    // -  1009 Barometer Error Catch
+    //     printf("[ERROR]  1009 Barometer: Startup sequence failure, check bus or who_am_i functions.\n");
+    //     while (1){
+    //         __WFI();// - Wait for Interrupt
+    //     }
+    // }
+
+    //     op_status = init_4258();    // -  4258 Barometer
+    // if (op_status == false){    // -  4258 Barometer Error Catch
+    //     printf("[ERROR]  4258 Barometer: Startup sequence failure, check bus or who_am_i functions.\n");
+    //     while (1){
+    //         __WFI();// - Wait for Interrupt
+    //     }
+    // }
+
+    while(1){
+        // - Polling the sensors
+
+        op_status = read_4503(imu_4503_packet_ptr);// - Adafruit 4503 IMU
+        printf("Adafruit 4503 | Operation Status: %d | Time: %u | Acceleration {X: %.2f | Y: %.2f | Z: %.2f} | Rotation: {X: %.2f | Y: %.2f | Z: %.2f} | Sys Status: %d\n", 
+        op_status,
+        imu_4503_packet.timestamp,
+        imu_4503_packet.accel_x,
+        imu_4503_packet.accel_y,
+        imu_4503_packet.accel_z,
+        imu_4503_packet.rot_x, 
+        imu_4503_packet.rot_y,
+        imu_4503_packet.rot_z,
+        imu_4503_packet.status);
+        
+        // op_status = read_4097(imu_4097_packet_ptr); // - Adafruit 4097
+        // printf("Adafruit 4097 | Operation Status: %d | Time: %u | Acceleration {X: %.2f | Y: %.2f | Z: %.2f} | Rotation: {X: %.2f | Y: %.2f | Z: %.2f} | Sys Status: %d\n", 
+        // op_status,
+        // imu_4097_packet.timestamp,imu_4097_packet.accel_x, imu_4097_packet.accel_y, imu_4097_packet.accel_z,
+        // imu_4097_packet.rot_x, imu_4097_packet.rot_y, imu_4097_packet.rot_z, imu_4097_packet.status);
+        
+        // op_status = read_1009(baro_1009_packet_ptr);// - Embedded Adeventures MOD-1009
+        // printf("Embedded Adventures MOD-1009 | Operation Status: %d | Time: %u | Pressure: %.2f | Sys Status: %d\n", 
+        // op_status, baro_1009_packet.timestamp, baro_1009_packet.pres, baro_1009_packet.status);
+
+        // op_status = read_4258(baro_4258_packet_ptr); // - Adafruit 4258
+        // printf("Adafruit 4258 | Operation Status: %d | Time: %u | Pressure: %.2f | Sys Status: %d\n", 
+        // op_status, baro_4258_packet.timestamp, baro_4258_packet.pres, baro_4258_packet.status);
+    }
     return 1;
 }
