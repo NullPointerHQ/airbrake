@@ -32,18 +32,18 @@ bool init_4503(void){
     uint8_t cur_cfg =  0U; // - Holds the config value while assigning it
 
     // - Gathering Who Am I Identifier
-    if (bus_read_register(&imu_4503_bus, IMU_4503_WHO_AM_I_REG, &who_am_i, 1U) != BUS_OK){return init_4503_flag;}
+    if (bus_read_register(&imu_4503_bus, IMU_4503_WHO_AM_I_REG, &who_am_i, 1U) != BUS_SUCCESS){return init_4503_flag;}
     if (who_am_i != IMU_4503_WHO_AM_I_VAL){return init_4503_flag;}
 
     // - Configuring the polling 
     cur_cfg = IMU_4503_CTRL1_XL_CFG;
-    if (bus_write_register(&imu_4503_bus, IMU_4503_CTRL1_XL_REG, &cur_cfg, 1U) != BUS_OK){return init_4503_flag;}
+    if (bus_write_register(&imu_4503_bus, IMU_4503_CTRL1_XL_REG, &cur_cfg, 1U) != BUS_SUCCESS){return init_4503_flag;}
     
     cur_cfg = IMU_4503_CTRL2_G_CFG;
-    if (bus_write_register(&imu_4503_bus, IMU_4503_CTRL2_G_REG, &cur_cfg, 1U) != BUS_OK){return init_4503_flag;}
+    if (bus_write_register(&imu_4503_bus, IMU_4503_CTRL2_G_REG, &cur_cfg, 1U) != BUS_SUCCESS){return init_4503_flag;}
     
     cur_cfg = IMU_4503_CTRL3_C_CFG;
-    if (bus_write_register(&imu_4503_bus, IMU_4503_CTRL3_C_REG, &cur_cfg, 1U) != BUS_OK){return init_4503_flag;}
+    if (bus_write_register(&imu_4503_bus, IMU_4503_CTRL3_C_REG, &cur_cfg, 1U) != BUS_SUCCESS){return init_4503_flag;}
 
     init_4503_flag = true;
     return init_4503_flag;
@@ -58,7 +58,7 @@ bool read_4503(imu_data_packet* packet){
     uint8_t raw_gyroscopic_data[6] = {0};
 
     // - Gathering the raw telemetry
-    if (bus_read_register(&imu_4503_bus, IMU_4503_OUTX_L_XL_REG, raw_accelerometer_data, sizeof(raw_accelerometer_data)) != BUS_OK || bus_read_register(&imu_4503_bus, IMU_4503_OUTX_L_G_REG, raw_gyroscopic_data, sizeof(raw_gyroscopic_data)) != BUS_OK){
+    if (bus_read_register(&imu_4503_bus, IMU_4503_OUTX_L_XL_REG, raw_accelerometer_data, sizeof(raw_accelerometer_data)) != BUS_SUCCESS || bus_read_register(&imu_4503_bus, IMU_4503_OUTX_L_G_REG, raw_gyroscopic_data, sizeof(raw_gyroscopic_data)) != BUS_SUCCESS){
         packet->status = false;
         return false;
      }

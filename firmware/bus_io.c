@@ -71,7 +71,7 @@ sensor_status_type bus_read_register(const sensor_bus_config_type* sensor_config
 }
 
 sensor_status_type bus_write_register(const sensor_bus_config_type* sensor_config,
-                                      uint8_t target_reg, uint8_t* data_store, uint16_t data_size){
+                                      uint8_t target_reg, const uint8_t* data_store, uint16_t data_size){
     
     // - Checking if the sensor is configured correctly
     sensor_status_type sensor_status = sensor_config_checker(sensor_config, data_store, data_size);

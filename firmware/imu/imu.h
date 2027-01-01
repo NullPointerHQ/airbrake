@@ -9,6 +9,9 @@
 #include <stddef.h>
 
 #include "../bus_io.h" // - Tells the compiler to look for the header file one folder up, ENSURE PATH IS CONSTANT
+#include "stm32f1xx_hal.h"
+
+extern sensor_bus_config_type imu_4503_bus;// - Bus config struct for IMU 4503 carried in from bus_io
 
 typedef struct{
     uint32_t        timestamp; // - Holds the timestamp as an unsigned 32 bit integer

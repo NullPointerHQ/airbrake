@@ -4,10 +4,18 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+// - STM Drivers
+#include "stm32f1xx_hal.h"
+
 // - Custom Firmware Headers
 #include "baro.h"
 #include "imu.h"
 #include "bus_io.h"
+
+// - Temporary Patch Functions
+void SystemClock_Config(void);
+void MX_GPIO_Init(void);
+void MX_SPI1_Init(void);
 
 int main (void){
 
