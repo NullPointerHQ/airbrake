@@ -1,3 +1,10 @@
+#ifndef TEMP_BRINGUP_KIT_SYSTEM_CORE_CLOCK
+#define TEMP_BRINGUP_KIT_SYSTEM_CORE_CLOCK
+
+uint32_t SystemCoreClock =  72000000U;
+
+#endif
+
 // - IMU 4503
 #include "imu.h"
 sensor_bus_config_type imu_4503_bus = { // - IMU 4503 Bus Config
